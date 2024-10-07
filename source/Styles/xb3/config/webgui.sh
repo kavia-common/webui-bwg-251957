@@ -20,6 +20,12 @@
 #WEBGUI_SRC=/fss/gw/usr/www2/html.tar.bz2
 #WEBGUI_DEST=/var/www
 
+source /etc/device.properties
+
+echo "setenv.add-environment = (\
+\"WAN0_IS_DUMMY\" => \"$WAN0_IS_DUMMY\"
+)"
+
 #if test -f "$WEBGUI_SRC"
 #then
 #	if [ ! -d "$WEBGUI_DEST" ]; then

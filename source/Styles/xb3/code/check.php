@@ -515,8 +515,15 @@ function create_session(){
 	function if_type($ip_addr){
 		$tmp	= array();
 		$lan_ip	= get_ips("brlan0");
-		$cm_ip	= get_ips("wan0");
-		
+		$is_dummy_wan0 = getenv("WAN0_IS_DUMMY");
+		if ($is_dummy_wan0 == "true")
+                {   
+		    $cm_ip  = get_ips("privbr");
+	        }
+	        else
+	        {
+		    $cm_ip  = get_ips("wan0");
+                }	
 		if (strstr($ip_addr, ".")){		//ipv4, something like "::ffff:10.1.10.1"
 			$tmp	 = explode(":", $ip_addr);
 			$ip_addr = array_pop($tmp);
