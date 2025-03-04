@@ -99,7 +99,14 @@ function sec2dhms($sec)
 	</div>
 	<div class="form-row odd">
 		<span class="readonlyLabel">Local time:</span>
-		<span class="value"><?% echo( getStr("Device.Time.CurrentLocalTime"));?></span>
+		<span class="value">
+                <?%
+                        $local_time = getStr("Device.Time.CurrentLocalTime");
+                        $local_time = str_replace("T", " ", $local_time);
+                        $local_time = str_replace("Z", "", $local_time);
+                        echo( $local_time);
+                ?>
+                </span>
 	</div>
 	<div class="form-row ">
 		<span class="readonlyLabel">System Uptime:</span>
