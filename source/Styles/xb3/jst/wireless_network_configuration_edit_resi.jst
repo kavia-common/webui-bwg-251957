@@ -206,6 +206,9 @@ else if ("WPA3-Personal" == $encrypt_mode){
 }else if ("WPA3-Personal-Transition" == $encrypt_mode){
     if ("AES" == $encrypt_method)
         	$security = "WPA3-Personal Transition";
+}else if ("WPA3-Personal-Compatibility" == $encrypt_mode){
+    if ("AES" == $encrypt_method)
+                $security = "WPA3-Personal Compatibility";
 }
 else{
 		$security = "None";
@@ -213,6 +216,7 @@ else{
 //for SSID 1 and 2 don't show password for mso user
 $password_mso_user = !(($id == 1 || $id == 2) && ($_SESSION["loginuser"] == "mso"));
 $WPA3_enable = getStr("Device.DeviceInfo.X_RDKCENTRAL-COM_RFC.Feature.WPA3_Personal_Transition.Enable");
+$WPA3_compatibility_enable = getStr("Device.WiFi.WPA3_Personal_Compatibility");
 ?>
 
 <script type="text/javascript">
@@ -220,6 +224,7 @@ $WPA3_enable = getStr("Device.DeviceInfo.X_RDKCENTRAL-COM_RFC.Feature.WPA3_Perso
 function showDialog() {
 $Mesh_Mode = '<?% echo( $Mesh_Mode); ?>';
 $wpa3_enabled = '<?% echo($WPA3_enable); ?>';
+$wpa3_compatibility_enabled = '<?% echo($WPA3_compatibility_enable); ?>';
 	if($Mesh_Mode == 'true'){
 		$("#pop_dialog").find("input[value='None']").prop("disabled", true);
 		$("#pop_dialog").find("input[value='None']").next().css('color', 'grey');
@@ -259,7 +264,11 @@ $wpa3_enabled = '<?% echo($WPA3_enable); ?>';
 	});
 
 	//init status of this pop-up
-	if($wpa3_enabled == "true")
+	if($wpa3_enabled == "true" && $wpa3_compatibility_enabled == "true")
+            $("#pop_dialog").find("[value='WPA3-Personal Compatibility']").prop("checked", true);
+        else if($wpa3_compatibility_enabled == "true")
+            $("#pop_dialog").find("[value='WPA3-Personal Compatibility']").prop("checked", true);
+        else if($wpa3_enabled == "true")
             $("#pop_dialog").find("[value='WPA3-Personal Transition']").prop("checked", true);
         else
             $("#pop_dialog").find("[value='WPA2_PSK_AES']").prop("checked", true);
@@ -435,10 +444,10 @@ $(document).ready(function() {
 			showDialog();
 		}
 		else {
-			if (fromOther && ($("#security").val()=="WEP_64" || $("#security").val()=="WEP_128" || $("#security").val()=="None" || $("#security").val()=="WPA3-Personal Only"  || $("#security").val()=="WPA3-Personal Transition"))
+			if (fromOther && ($("#security").val()=="WEP_64" || $("#security").val()=="WEP_128" || $("#security").val()=="None" || $("#security").val()=="WPA3-Personal Only"  || $("#security").val()=="WPA3-Personal Transition" || $("#security").val()=="WPA3-Personal Compatibility" ))
 			{
 				var security_val = $("#security").val();
-                                if($("#security").val()=="WPA3-Personal Only" || $("#security").val()=="WPA3-Personal Transition"){
+                                if($("#security").val()=="WPA3-Personal Only" || $("#security").val()=="WPA3-Personal Transition" || $("#security").val()=="WPA3-Personal Compatibility"){
                                     var jConfirmMess ="";
                                     if($("#wireless_mode").val().includes("ax")){
                                         if($("#security").val()=="WPA3-Personal Only"){
@@ -532,7 +541,7 @@ $(document).ready(function() {
 			});
 		}
 		//cacheye user option before going to "more"
-		if ("more" != $("#security").val() && "WEP_64" != $("#security").val() && "WEP_128" != $("#security").val() && "None" != $("#security").val() && "WPA3-Personal Transition" != $("#security").val() && "WPA3-Personal Only" != $("#security").val()) {
+		if ("more" != $("#security").val() && "WEP_64" != $("#security").val() && "WEP_128" != $("#security").val() && "None" != $("#security").val() && "WPA3-Personal Transition" != $("#security").val() && "WPA3-Personal Only" != $("#security").val() && "WPA3-Personal Compatibility" != $("#security").val()) {
 			$security_val = $("#security").val();
 		}
 		$("#security").find("[value^='WEP'],[value='None'],[value$='_Enterprise']").prop('disabled',true);
@@ -987,7 +996,11 @@ function setResetInfo(info) {
 		<?% } else{ ?>
 		<p class="hidden"><strong>Mode:</strong>  <?% echo( $radio_band); ?> GHz operates in <?% echo($support_mode_2g); ?> modes. Unless you have older Wi-Fi devices that use only 'b' mode, use the default 802.11 g/n for faster performance.</p>
 		<?% } ?>
-		<?% if($WPA3_enable == "true"){ ?>
+		<?% if($WPA3_enable == "true" && $WPA3_compatibility_enable == "true"){ ?>
+                <p class="hidden"><strong>Security Mode:</strong> Secures data between your Wi-Fi devices and the Gateway. The default WPA3-Personal Compatibility setting is compatible with most devices and provides the best security and performance.</p>
+                <?% } else if($WPA3_compatibility_enable == "true"){ ?>
+                <p class="hidden"><strong>Security Mode:</strong> Secures data between your Wi-Fi devices and the Gateway. The default WPA3-Personal Compatibility setting is compatible with most devices and provides the best security and performance.</p>
+                <?% } else if($WPA3_enable == "true"){ ?>
                 <p class="hidden"><strong>Security Mode:</strong> Secures data between your Wi-Fi devices and the Gateway. The default WPA3-Personal Transition setting is compatible with most devices and provides the best security and performance.</p>
                 <?% } else { ?>
                 <p class="hidden"><strong>Security Mode:</strong> Secures data between your Wi-Fi devices and the Gateway. The default WPA2-PSK (AES) setting is compatible with most devices and provides the best security and performance.</p>
@@ -1062,12 +1075,22 @@ function setResetInfo(info) {
 		<div class="form-row">
 			<label for="security">Security Mode:</label>
 			<select name="encryption_method" id="security">
-                        <?% if($WPA3_enable == "true"){ ?>
+                        <?% if($WPA3_enable == "true" && $WPA3_compatibility_enable == "true"){ ?>
+                                <option value="WPA3-Personal Compatibility" <?% if ("WPA3-Personal Compatibility"==$security) echo( "selected");?> >WPA3-Personal Compatibility (Recommended)</option>
+                                <option value="WPA3-Personal Only" <?% if ("WPA3-Personal Only"==$security) echo( "selected");?> >WPA3-Personal Only</option>
+                                <option value="WPA2_PSK_AES" title="WPA requires an 8-63 ASCII character password." <?% if ("WPA2_PSK_AES"==$security) echo( "selected");?> >WPA2-PSK (AES)</option>
+                        <?%
+                        }else if($WPA3_enable == "true"){ ?>
                                 <option value="WPA3-Personal Transition" <?% if ("WPA3-Personal Transition"==$security) echo( "selected");?> >WPA3-Personal Transition (Recommended)</option>
                                 <option value="WPA3-Personal Only" <?% if ("WPA3-Personal Only"==$security) echo( "selected");?> >WPA3-Personal Only</option>
                                 <option value="WPA2_PSK_AES" title="WPA requires an 8-63 ASCII character password." <?% if ("WPA2_PSK_AES"==$security) echo( "selected");?> >WPA2-PSK (AES)</option>
                         <?%
-			}else{
+                        }else if($WPA3_compatibility_enable == "true"){ ?>
+                                <option value="WPA3-Personal Compatibility" <?% if ("WPA3-Personal Compatibility"==$security) echo( "selected");?> >WPA3-Personal Compatibility (Recommended)</option>                                
+                                <option value="WPA3-Personal Only" <?% if ("WPA3-Personal Only"==$security) echo( "selected");?> >WPA3-Personal Only</option>
+                                <option value="WPA2_PSK_AES" title="WPA requires an 8-63 ASCII character password." <?% if ("WPA2_PSK_AES"==$security) echo( "selected");?> >WPA2-PSK (AES)</option>
+                        <?%
+                        }else{
 			?>
                                 <option value="WPA2_PSK_AES" 		title="WPA requires an 8-63 ASCII character password." <?% if ("WPA2_PSK_AES"==$security)        echo( "selected");?> >WPA2-PSK (AES)(Recommended)</option>
                         <?% } ?>
@@ -1173,7 +1196,15 @@ function setResetInfo(info) {
 <div id="pop_dialog" class="content_message">
 	<div class="form-row odd">
 		<?%
-                if($WPA3_enable == "true"){
+                if($WPA3_enable == "true" && $WPA3_compatibility_enable == "true"){
+                ?>
+                <p class="wifi_color"><b>The recommended security mode is "WPA3-Personal Compatibility" as this mode gives the best WiFi performance and optimum security.</b></p>
+                <?%
+                }else if($WPA3_compatibility_enable == "true"){
+                ?>
+                <p class="wifi_color"><b>The recommended security mode is "WPA3-Personal Compatibility" as this mode gives the best WiFi performance and optimum security.</b></p>
+                <?%
+                }else if($WPA3_enable == "true"){
                 ?>
                 <p class="wifi_color"><b>The recommended security mode is "WPA3-Personal Transition" as this mode gives the best WiFi performance and optimum security.</b></p>
                 <?%
@@ -1185,9 +1216,22 @@ function setResetInfo(info) {
 	</div>
 	<div class="form-row">
 		<?%
-                if($WPA3_enable == "true"){
+                if($WPA3_enable == "true" && $WPA3_compatibility_enable == "true"){
                 ?>
-                <input name="path" id="path7" type="radio" value="WPA3-Personal Transition"><b>WPA3-Personal Transition (Recommended)</b><br><span>This is the recommended and default option as this mode gives the best WiFi performance and optimum security.</span><br> 
+                <input name="path" id="path7" type="radio" value="WPA3-Personal Compatibility"><b>WPA3-Personal Compatibility (Recommended)</b><br><span>This is the recommended and default option as this mode gives the best WiFi performance and optimum security.</span><br>
+		<input name="path" id="path9" type="radio" value="WPA3-Personal Transition"><b >WPA3-Personal Transition</b><br> 
+                <input name="path" id="path8" type="radio" value="WPA3-Personal Only"><b >WPA3-Personal Only</b><br>
+                <input name="path" id="path2" type="radio" value="WPA2_PSK_AES" ><b>WPA2-PSK (AES) </b><br>
+                <?%
+                }else if($WPA3_compatibility_enable == "true"){
+                ?>
+                <input name="path" id="path7" type="radio" value="WPA3-Personal Compatibility"><b>WPA3-Personal Compatibility (Recommended)</b><br><span>This is the recommended and default option as this mode gives the best WiFi performance and optimum security.</span><br>
+                <input name="path" id="path8" type="radio" value="WPA3-Personal Only"><b >WPA3-Personal Only</b><br>
+                <input name="path" id="path2" type="radio" value="WPA2_PSK_AES" ><b>WPA2-PSK (AES) </b><br>
+                <?%
+                }else if($WPA3_enable == "true"){
+                ?>
+                <input name="path" id="path7" type="radio" value="WPA3-Personal Transition"><b>WPA3-Personal Transition (Recommended)</b><br><span>This is the recommended and default option as this mode gives the best WiFi performance and optimum security.</span><br>
                 <input name="path" id="path8" type="radio" value="WPA3-Personal Only"><b >WPA3-Personal Only</b><br>
                 <input name="path" id="path2" type="radio" value="WPA2_PSK_AES" ><b>WPA2-PSK (AES) </b><br>
                 <?%
