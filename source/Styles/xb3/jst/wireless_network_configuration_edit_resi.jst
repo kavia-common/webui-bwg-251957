@@ -1077,6 +1077,7 @@ function setResetInfo(info) {
 			<select name="encryption_method" id="security">
                         <?% if($WPA3_enable == "true" && $WPA3_compatibility_enable == "true"){ ?>
                                 <option value="WPA3-Personal Compatibility" <?% if ("WPA3-Personal Compatibility"==$security) echo( "selected");?> >WPA3-Personal Compatibility (Recommended)</option>
+                                <option value="WPA3-Personal Transition" <?% if ("WPA3-Personal Transition"==$security) echo( "selected");?> >WPA3-Personal Transition</option>
                                 <option value="WPA3-Personal Only" <?% if ("WPA3-Personal Only"==$security) echo( "selected");?> >WPA3-Personal Only</option>
                                 <option value="WPA2_PSK_AES" title="WPA requires an 8-63 ASCII character password." <?% if ("WPA2_PSK_AES"==$security) echo( "selected");?> >WPA2-PSK (AES)</option>
                         <?%
