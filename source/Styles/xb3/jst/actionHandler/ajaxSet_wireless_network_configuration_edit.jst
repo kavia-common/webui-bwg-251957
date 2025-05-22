@@ -38,6 +38,7 @@ $isDeviceBWG    = ($model_name == "DPC3939B") || ($model_name == "DPC3941B");
 $thisUser = $arConfig['thisUser'];
 $Radio_1_Support_Modes = getStr("Device.WiFi.Radio.1.SupportedStandards");
 $Radio_2_Support_Modes = getStr("Device.WiFi.Radio.2.SupportedStandards");
+$WifiPersonalizationEnable = getStr("Device.DeviceInfo.X_RDKCENTRAL-COM_WiFiNeedsPersonalization");
 
 /*********************************************************************************************/
 $i = $arConfig['ssid_number'];
@@ -104,16 +105,20 @@ if ("true" == getStr("Device.WiFi.Radio."+$r+".Enable")) {
 			if ($validation && "false"==$arConfig['channel_automatic']) $validation = isValInArray($arConfig['channel_number'], $PossibleChannelsArr);
 		}
 		if($validation) $validation = (preg_match("/^[ -~]{8,63}$|^[a-fA-F0-9]{64}$/i", $arConfig['network_password'])==1);
+		if ($WifiPersonalizationEnable === "true") {
+			$DefaultKeyPassphrase = getStr("Device.WiFi.AccessPoint."+$i+".Security.X_COMCAST-COM_DefaultKeyPassphrase");
+			if($validation && ($DefaultKeyPassphrase == $arConfig['network_password']) && ($arConfig['security'] != 'None' && $arConfig['security'] != 'WPA2_Enterprise' && $arConfig['security'] != 'WPA_WPA2_Enterprise')) {
+				$validation = false;
+				$response_message = 'Please change Network Password !';
+			}
+		}
+	}
+	if ($WifiPersonalizationEnable === "true") {
 		$DefaultKeyPassphrase = getStr("Device.WiFi.AccessPoint."+$i+".Security.X_COMCAST-COM_DefaultKeyPassphrase");
 		if($validation && ($DefaultKeyPassphrase == $arConfig['network_password']) && ($arConfig['security'] != 'None' && $arConfig['security'] != 'WPA2_Enterprise' && $arConfig['security'] != 'WPA_WPA2_Enterprise')) {
 			$validation = false;
 			$response_message = 'Please change Network Password !';
 		}
-	}
-	$DefaultKeyPassphrase = getStr("Device.WiFi.AccessPoint."+$i+".Security.X_COMCAST-COM_DefaultKeyPassphrase");
-	if($validation && ($DefaultKeyPassphrase == $arConfig['network_password']) && ($arConfig['security'] != 'None' && $arConfig['security'] != 'WPA2_Enterprise' && $arConfig['security'] != 'WPA_WPA2_Enterprise')) {
-			$validation = false;
-			$response_message = 'Please change Network Password !';
 	}
 	if(($isDeviceCBR && ($arConfig['security'] == 'WPA_WPA2_Enterprise' ||  $arConfig['security'] == 'WPA2_Enterprise')) || ($isDeviceBWG && ($arConfig['security'] == 'WPA_WPA2_Enterprise' ||  $arConfig['security'] == 'WPA2_Enterprise'))){
 		if($validation) $validation = validIPAddr($arConfig['RadiusServerIPAddr']);
@@ -128,10 +133,12 @@ if ("true" == getStr("Device.WiFi.Radio."+$r+".Enable")) {
 		$validation = false;
 		$response_message = 'WiFi name is not valid. Please enter a new name !';
 	}
-	$DefaultSSID = getStr("Device.WiFi.SSID."+$i+".X_COMCAST-COM_DefaultSSID");
-	if($validation && (strtolower($DefaultSSID) == strtolower($arConfig['network_name']))){
-		$validation = false;
-		$response_message = 'WiFi name is not valid. Please enter a new name !';
+	if ($WifiPersonalizationEnable === "true") {
+		$DefaultSSID = getStr("Device.WiFi.SSID."+$i+".X_COMCAST-COM_DefaultSSID");
+		if($validation && (strtolower($DefaultSSID) == strtolower($arConfig['network_name']))){
+			$validation = false;
+			$response_message = 'WiFi name is not valid. Please enter a new name !';
+		}
 	}
 	if($validation){
 		// check if the LowerLayers radio is enabled
