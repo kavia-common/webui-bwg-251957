@@ -448,94 +448,113 @@ $(document).ready(function() {
 			if (fromOther && ($("#security").val()=="WEP_64" || $("#security").val()=="WEP_128" || $("#security").val()=="None" || $("#security").val()=="WPA3-Personal Only"  || $("#security").val()=="WPA3-Personal Transition" || $("#security").val()=="WPA3-Personal Compatibility" ))
 			{
 				var security_val = $("#security").val();
-                                if($("#security").val()=="WPA3-Personal Only" || $("#security").val()=="WPA3-Personal Transition" || $("#security").val()=="WPA3-Personal Compatibility"){
-                                    var jConfirmMess ="";
-                                    if($("#wireless_mode").val().includes("ax")){
-                                        if($("#security").val()=="WPA3-Personal Only"){
-                                        jConfirmMess = "WARNING:<br/> Selection of WPA3-Personal Only mode will not permit devices that are only capable of WPA2-Personal to connect to the wireless network";
-                                        }
-                                    }else{
-                                        jConfirmMess = "WARNING:<br/>Selection of WPA3-Personal Only mode will not permit devices that are only capable of WPA2-Personal to connect to the wireless network";
-                                    }
-                                    jConfirm(
-                                        jConfirmMess , "Are You Sure?"
-                                        ,function(ret) {
-                                            if(!ret) {
-                                                $('#security option[value="' + $security_val + '"]').prop('selected', true);
-                                                if("None" == $security_val){
-                                                    $("#network_password").prop("disabled", true);
-                                                    } else {
-                                                        var pass_val = $("#network_password").val();
-                                                        $("#div_network_password").show();
-                                                        $("#network_password").val(pass_val);
-                                                        $("#netPassword-footnote").text($("option:selected", $("#security")).attr("title"));
-                                                        if(password_mso_user){
-                                                        $("#div_password_show").show();
-                                                        $("#network_password").prop("disabled", false);  
-                                                        }else{
-                                                            $("#div_change_password").show();
-                                                            $("#network_password").prop("disabled", true);
-                                                        }
-                                                    }
-                                              } else {
-                                                   $security_val = security_val;
-                                              }
-                                         });
-                                         } else {
-				         jConfirm(
+				if($("#security").val()=="WPA3-Personal Only" || $("#security").val()=="WPA3-Personal Transition" || $("#security").val()=="WPA3-Personal Compatibility"){
+					var jConfirmMess ="";
+					if($("#wireless_mode").val().includes("ax")){
+						if($("#security").val()=="WPA3-Personal Only"){
+							jConfirmMess = "WARNING:<br/> Selection of WPA3-Personal Only mode will not permit devices that are only capable of WPA2-Personal to connect to the wireless network";
+						}
+					}else{
+						jConfirmMess = "WARNING:<br/> Selection of WPA3-Personal Only mode will not permit devices that are only capable of WPA2-Personal to connect to the wireless network";
+					}
+					jConfirm(
+						jConfirmMess , "Are You Sure?"
+						,function(ret) {
+							if(!ret) {
+								$('#security option[value="' + $security_val + '"]').prop('selected', true);
+								if("None" == $security_val){
+									$("#network_password").prop("disabled", true);
+								} else {
+									var pass_val = $("#network_password").val();
+									$("#div_network_password").show();
+									$("#network_password").val(pass_val);
+									$("#netPassword-footnote").text($("option:selected", $("#security")).attr("title"));
+									if(password_mso_user){
+									$("#div_password_show").show();
+									$("#network_password").prop("disabled", false);
+									}else{
+										$("#div_change_password").show();
+										$("#network_password").prop("disabled", true);
+									}
+								}
+							} else {
+								$security_val = security_val;
+							}
+					});
+				} else {
+					jConfirm(
 					"WARNING:<br/>Changing the Security Mode to Open. Anybody can connect to your Wi-Fi network . Are you sure you want to change?"
 					, "Are You Sure?"
 					,function(ret) {
-					if(!ret) {
-						$('#security option[value="' + $security_val + '"]').prop('selected', true);
-						if("None" == $security_val){
-							$("#network_password").prop("disabled", true);
-						} else {
-							var pass_val = $("#network_password").val();
-                                                        $("#div_network_password").show();
-                                                        $("#network_password").val(pass_val);
-							$("#netPassword-footnote").text($("option:selected", $("#security")).attr("title"));
-							if(password_mso_user){
-								$("#div_password_show").show();
-								$("#network_password").prop("disabled", false);  
-							}else{
-								$("#div_change_password").show();
+						if(!ret) {
+							$('#security option[value="' + $security_val + '"]').prop('selected', true);
+							if("None" == $security_val){
 								$("#network_password").prop("disabled", true);
+							} else {
+								var pass_val = $("#network_password").val();
+									$("#div_network_password").show();
+									$("#network_password").val(pass_val);
+								$("#netPassword-footnote").text($("option:selected", $("#security")).attr("title"));
+								if(password_mso_user){
+									$("#div_password_show").show();
+									$("#network_password").prop("disabled", false);
+								}else{
+									$("#div_change_password").show();
+									$("#network_password").prop("disabled", true);
+								}
 							}
+						} else {
+							$security_val = security_val;
 						}
-					} else {
-						$security_val = security_val;
+					});
+				}
+			} else {
+				if(($security_val!=$("#security").val()) && ($("#security").val()=="WPA3-Personal Only" )){
+					var jConfirmMess ="";
+					if($("#security").val()=="WPA3-Personal Only"){
+						jConfirmMess = "WARNING:<br/> Selection of WPA3-Personal Only mode will not permit devices that are only capable of WPA2-Personal to connect to the wireless network";
+						jConfirm(
+							jConfirmMess , "Are you sure?"
+							,function(ret) {
+								if(!ret) {
+									$("#security").find("[value='"+ security_val +"']").remove();
+									$('#security option[value="' + $security_val + '"]').prop('selected', true);
+									$("#network_password").prop("disabled", false);
+									$("#netPassword-footnote").text($("option:selected", $("#security")).attr("title"));
+								} else {
+									$security_val = security_val;
+								}
+						});
 					}
-				});
-			}
-                        }
-
-			if ("None" == $("#security").val()) {
-                                $("#div_password_show").hide();
-				$("#div_network_password").hide();
-				$("#div_change_password").hide();
-			}
-			else if( "WPA2_Enterprise" == $("#security").val() || "WPA_WPA2_Enterprise" == $("#security").val()) {
-				$("#div_network_password, #div_password_show").hide();
-				$("#div_change_password").hide();
-			}
-			else {
-				$("#div_network_password").show();
-				if(!password_mso_user){
-					$("#network_password").val("");
-					$("#network_password").prop("disabled", true);
-					$("#div_change_password").show();
-					$("#div_password_show").hide();
-                                  	restyle_div();
-				}else{
-					$("#div_password_show").show();
-					$("#network_password").prop("disabled", false);
-					$("#div_change_password").hide();
-                                  	restyle_div();
 				}
 			}
-			$("#netPassword-footnote").text($("option:selected", $(this)).attr("title"));
 		}
+
+		if ("None" == $("#security").val()) {
+			$("#div_password_show").hide();
+			$("#div_network_password").hide();
+			$("#div_change_password").hide();
+		}
+		else if( "WPA2_Enterprise" == $("#security").val() || "WPA_WPA2_Enterprise" == $("#security").val()) {
+			$("#div_network_password, #div_password_show").hide();
+			$("#div_change_password").hide();
+		}
+		else {
+			$("#div_network_password").show();
+			if(!password_mso_user){
+				$("#network_password").val("");
+				$("#network_password").prop("disabled", true);
+				$("#div_change_password").show();
+				$("#div_password_show").hide();
+				restyle_div();
+			}else{
+				$("#div_password_show").show();
+				$("#network_password").prop("disabled", false);
+				$("#div_change_password").hide();
+				restyle_div();
+			}
+		}
+		$("#netPassword-footnote").text($("option:selected", $(this)).attr("title"));
 		if(!password_mso_user){
 			$('#password_check').click(function() {
 				$("#network_password").prop("disabled", !(this.checked));
@@ -548,17 +567,17 @@ $(document).ready(function() {
 		$("#security").find("[value^='WEP'],[value='None'],[value$='_Enterprise']").prop('disabled',true);
 		fromOther = false;
 		restyle_div();
-    	});
-	
+    });
+
 	$("#password_show").change(function() {
 		var pass_val = $("#network_password").val();
 		if ($("#password_show").is(":checked")) {
-			document.getElementById("password_field").innerHTML = 
+			document.getElementById("password_field").innerHTML =
 			'<input type="text"     size="23" id="network_password" name="network_password" class="text" value="" />';
 			$("#network_password").val(pass_val);
 		}
 		else {
-			document.getElementById("password_field").innerHTML = 
+			document.getElementById("password_field").innerHTML =
 			'<input type="password" size="23" id="network_password" name="network_password" class="text" value="" />';
 			$("#network_password").val(pass_val);
 		}
@@ -569,7 +588,7 @@ $(document).ready(function() {
 			$("#network_password").prop("disabled", false);
 		}
 	});
-	
+
 	$("#wireless_mode").change(function() {
 		// ONLY deal WEP for UI-4.0
 		if ("n"==$("#wireless_mode").val() || "n,ac"==$("#wireless_mode").val() || "a,n"==$("#wireless_mode").val() || "a,n,ac"==$("#wireless_mode").val() || "a,n,ac,ax"==$("#wireless_mode").val() || "g,n"==$("#wireless_mode").val() || "g,n,ax"==$("#wireless_mode").val()) {
@@ -1100,7 +1119,6 @@ function setResetInfo(info) {
                         <?%
                         }else if($WPA3_compatibility_enable == "true"){ ?>
                                 <option value="WPA3-Personal Compatibility" <?% if ("WPA3-Personal Compatibility"==$security) echo( "selected");?> >WPA3-Personal Compatibility (Recommended)</option>                                
-                                <option value="WPA3-Personal Only" <?% if ("WPA3-Personal Only"==$security) echo( "selected");?> >WPA3-Personal Only</option>
                                 <option value="WPA2_PSK_AES" title="WPA requires an 8-63 ASCII character password." <?% if ("WPA2_PSK_AES"==$security) echo( "selected");?> >WPA2-PSK (AES)</option>
                         <?%
                         }else{
@@ -1239,7 +1257,6 @@ function setResetInfo(info) {
                 }else if($WPA3_compatibility_enable == "true"){
                 ?>
                 <input name="path" id="path7" type="radio" value="WPA3-Personal Compatibility"><b>WPA3-Personal Compatibility (Recommended)</b><br><span>This is the recommended and default option as this mode gives the best WiFi performance and optimum security.</span><br>
-                <input name="path" id="path8" type="radio" value="WPA3-Personal Only"><b >WPA3-Personal Only</b><br>
                 <input name="path" id="path2" type="radio" value="WPA2_PSK_AES" ><b>WPA2-PSK (AES) </b><br>
                 <?%
                 }else if($WPA3_enable == "true"){
